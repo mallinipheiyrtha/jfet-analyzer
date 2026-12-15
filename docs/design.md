@@ -139,6 +139,23 @@
 **Warning path:** `classify_region` คืน `SATURATION` หรือ `WARNING: MODEL_NOT_APPLICABLE`
 โดย warning ถูกส่งต่อไปยัง `format_results` และพิมพ์ในรายงาน — ไม่ถูกกลืนหรือแปลงเป็นผลสำเร็จ
 
+**ตรวจสอบ Diagram ↔ โค้ดจริง**
+
+| องค์ประกอบใน Diagram | ไฟล์/ฟังก์ชันจริง | สถานะ |
+|----------------------|-------------------|--------|
+| Input | `src/cli.py` → `_build_parser`, `parse_inputs` | ตรง |
+| Validation | `src/cli.py` → `validate_inputs` (มี guard ซ้ำใน model/solver) | ตรง |
+| Transfer Model | `src/jfet_model.py` → `shockley_id`, `transfer_curve` | ตรง |
+| Self-Bias Solver | `src/self_bias.py` → `solve_qpoint` | ตรง |
+| Region Check | `src/self_bias.py` → `classify_region` (เรียกจาก `solve_qpoint`) | ตรง (call ภายใน) |
+| Results — report | `src/report.py` → `format_results` | ตรง |
+| Results — plot | `src/plot.py` → `render_curve` | ตรง |
+| Warning | `qpoint["status"]` / `qpoint["warnings"]` → report + plot | ตรง |
+| Output | stdout + `outputs/transfer_curve.png` | ตรง |
+
+ไม่มีโมดูลสาธารณะนอกแผนภาพ; ฟังก์ชันช่วย (`_build_parser`, `_validate_device`, `_residual`)
+เป็น private และถูกเรียกภายในโมดูลที่ระบุไว้แล้ว
+
 ## 8. Design Decisions
 
 | ID | การตัดสินใจ | เหตุผล |
