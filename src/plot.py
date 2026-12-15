@@ -27,10 +27,40 @@ def render_curve(
         ax.annotate(
             f"Q ({q_vgs:.2f} V, {q_id:.2f} mA)",
             xy=(q_vgs, q_id),
-            xytext=(12, 12),
+            xytext=(12, -22),
             textcoords="offset points",
             fontsize=9,
             color="#d62728",
+        )
+        status = qpoint["status"]
+        if status.startswith("WARNING:"):
+            status = "WARNING:\n" + status.split(":", 1)[1].strip()
+        summary = "\n".join(
+            [
+                "Q-point",
+                f"VGSQ = {q_vgs:.2f} V",
+                f"IDQ  = {q_id:.2f} mA",
+                f"VDSQ = {qpoint['vdsq_v']:.2f} V",
+                f"gm   = {qpoint['gm_ms']:.2f} mS",
+                f"PD   = {qpoint['pd_mw']:.2f} mW",
+                status,
+            ]
+        )
+        ax.text(
+            0.98,
+            0.04,
+            summary,
+            transform=ax.transAxes,
+            ha="right",
+            va="bottom",
+            fontsize=8,
+            family="monospace",
+            bbox=dict(
+                boxstyle="round,pad=0.4",
+                facecolor="white",
+                edgecolor="#999999",
+                alpha=0.92,
+            ),
         )
 
     ax.set_xlabel("VGS (V)")

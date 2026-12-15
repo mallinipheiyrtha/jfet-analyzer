@@ -12,6 +12,7 @@ Lab 05 — ENG29 2121 (งานเดี่ยว)
 - รับ `VDD`, `RD`, `RS` แล้วแก้สมการ self-bias (`VGS = -ID*RS`) ร่วมกับ Shockley
 - รายงาน `IDQ`, `VGSQ`, `VDSQ` และสถานะ `SATURATION` / `CUTOFF` / `WARNING: MODEL_NOT_APPLICABLE`
 - แสดงรายละเอียด Q-point: `VG`, `VS`, `VD`, `VDS margin`, `ID/IDSS`, `gm0`, `gm`, `PD`
+- กราฟมีกล่องสรุป Q-point (`VGSQ`, `IDQ`, `VDSQ`, `gm`, `PD`, region)
 - mark Q-point บนกราฟและบันทึกเป็น PNG
 
 ## ข้อกำหนดระบบ

@@ -130,7 +130,7 @@
 | `self_bias.solve_qpoint(vdd_v, rd_kohm, rs_kohm, idss_ma, vp_v)` | แก้ `VGS=-ID*RS` ร่วม Shockley | `(V, kΩ, kΩ, mA, V)` → Q-point dict | pure |
 | `self_bias.classify_region(vgsq_v, vdsq_v, vp_v)` | ตรวจ saturation/cutoff/model limit | Q-point → status + warnings | pure |
 | `report.format_results(params, qpoint)` | จัดตารางผลพร้อมหน่วย | ผลคำนวณ → ข้อความ | pure |
-| `plot.render_curve(points, out_path, qpoint)` | วาดกราฟ + mark Q | จุด curve + Q → PNG | I/O |
+| `plot.render_curve(points, out_path, qpoint)` | วาดกราฟ + mark Q + กล่องสรุป Q-point | จุด curve + Q → PNG | I/O |
 
 **Data flow:** `Input → Validation → [Transfer Model | Self-Bias Solver → Region Check] → Results (table + 1 plot) + Warning/Error`
 ถ้า validation ไม่ผ่าน จะหยุดด้วย error; ถ้า region check ไม่ผ่าน จะได้ `WARNING: MODEL_NOT_APPLICABLE`
