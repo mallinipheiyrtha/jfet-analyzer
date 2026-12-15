@@ -12,7 +12,7 @@ def _residual(vgs_v: float, rs_kohm: float, idss_ma: float, vp_v: float) -> floa
     return shockley_id(idss_ma, vp_v, vgs_v) - (-vgs_v / rs_kohm)
 
 
-def _classify(vgsq_v: float, vdsq_v: float, vp_v: float) -> tuple[str, list[str]]:
+def classify_region(vgsq_v: float, vdsq_v: float, vp_v: float) -> tuple[str, list[str]]:
     if vgsq_v <= vp_v:
         return "CUTOFF", []
     vds_limit_v = vgsq_v - vp_v
@@ -73,7 +73,7 @@ def solve_qpoint(
     vdsq_v = vdd_v - idq_ma * (rd_kohm + rs_kohm)
     if abs(vdsq_v) < 1e-9:  # normalise floating-point zero so reports show 0.000
         vdsq_v = 0.0
-    status, warnings = _classify(vgsq_v, vdsq_v, vp_v)
+    status, warnings = classify_region(vgsq_v, vdsq_v, vp_v)
 
     return {
         "idq_ma": idq_ma,

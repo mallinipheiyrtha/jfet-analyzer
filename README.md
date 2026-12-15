@@ -97,6 +97,7 @@ jfet-analyzer/
 ```bash
 python -m tests.test_jfet_model
 python -m tests.test_self_bias
+python -m tests.test_input_contract
 ```
 
 ทั้งสองคำสั่งควรพิมพ์ `PASS`
