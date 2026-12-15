@@ -19,8 +19,8 @@ python -m src.cli --idss 0 --vp -4
 | J1 | `IDSS=8 mA`, `VP=-4 V`, `VGS=0` | `ID = IDSS = 8 mA` | `ID = 8.000000 mA` | PASS |
 | J2 | `IDSS=8 mA`, `VP=-4 V`, `VGS=VP=-4` | `ID = 0` (cutoff) | `ID = 0.000000 mA` | PASS |
 | J3 | `IDSS=8 mA`, `VP=-4 V`, `VGS=-2` | `ID = 8(1-(-2/-4))² = 2 mA` | `ID = 2.000000 mA` | PASS |
-| J4 | `VDD=15 V, RD=2 kΩ, RS=1 kΩ, IDSS=8 mA, VP=-4 V` | `VGSQ=-2 V, IDQ=2 mA, VDSQ=9 V`, SATURATION | `IDQ=2.000 mA, VGSQ=-2.000 V, VDSQ=9.000 V`, `SATURATION` | PASS |
-| J5 | เปลี่ยนเฉพาะ `VDD=6 V` จาก J4 | `VDSQ=0 V < VGS-VP=2 V` → WARNING | `IDQ=2.000 mA, VGSQ=-2.000 V, VDSQ=0.000 V`, `WARNING: MODEL_NOT_APPLICABLE` + ข้อความเตือน | PASS |
+| J4 | `VDD=15 V, RD=2 kΩ, RS=1 kΩ, IDSS=8 mA, VP=-4 V` | `VGSQ=-2 V, IDQ=2 mA, VDSQ=9 V`, SATURATION | `IDQ=2.000 mA (25.0 %)`, `VGSQ=-2.000 V`, `VDSQ=9.000 V`, `VD=11.000 V`, `VS=2.000 V`, `VDS margin=7.000 V`, `gm=2.000 mS`, `PD=18.000 mW`, `SATURATION` | PASS |
+| J5 | เปลี่ยนเฉพาะ `VDD=6 V` จาก J4 | `VDSQ=0 V < VGS-VP=2 V` → WARNING | `VDSQ=0.000 V`, `VDS margin=-2.000 V`, `gm=2.000 mS`, `PD=0.000 mW`, `WARNING: MODEL_NOT_APPLICABLE` + ข้อความเตือน | PASS |
 | J6 | `VP=+1 V` และ `IDSS=0 mA` | Error ชัดเจน ไม่คำนวณต่อ | `ERROR: VP must be < 0 V for an N-channel JFET, got 1.0` / `ERROR: IDSS must be > 0 mA, got 0.0` | PASS |
 
 ## การคำนวณอ้างอิงด้วยมือ
@@ -70,6 +70,36 @@ Saturation check: VDS >= VGS - VP → 9 V >= -2 - (-4) = 2 V  ✓
 แต่ `VDSQ = 6 - 2*(2+1) = 0 V` ซึ่งน้อยกว่า `VGS-VP = 2 V`
 แปลว่า JFET ไม่อยู่ใน saturation (อยู่ใน ohmic region) โมเดล Shockley ที่ใช้จึงไม่ครอบคลุมกรณีนี้
 โปรแกรมต้องแสดง `WARNING: MODEL_NOT_APPLICABLE` ไม่ใช่รายงานว่า SATURATION — ตรงกับผลที่ได้
+
+### รายละเอียด Q-point ที่โปรแกรมแสดง (J4)
+
+```text
+Q-point
+  IDQ  = 2.000 mA   (25.0 % of IDSS)
+  VGSQ = -2.000 V
+  VDSQ = 9.000 V
+  VG   = 0.000 V
+  VS   = 2.000 V
+  VD   = 11.000 V
+Model check
+  VGS - VP   = 2.000 V
+  VDS margin = 7.000 V   (VDSQ - (VGSQ - VP))
+  Saturation = PASS
+Small-signal / power
+  gm0 = 4.000 mS   (2*IDSS/|VP|)
+  gm  = 2.000 mS
+  PD  = 18.000 mW
+```
+
+ความสัมพันธ์ที่ใช้:
+
+- `VG = 0` (gate ต่อกราวด์), `VS = IDQ*RS = 2 mA * 1 kΩ = 2 V`
+- `VD = VDD - IDQ*RD = 15 - 2*2 = 11 V`
+- `VDSQ = VD - VS = 11 - 2 = 9 V` (ตรงกับ `VDD - IDQ*(RD+RS)`)
+- `VDS margin = VDSQ - (VGSQ - VP) = 9 - 2 = 7 V`
+- `gm0 = 2*IDSS/|VP| = 2*8/4 = 4 mS`
+- `gm = gm0*(1 - VGSQ/VP) = 4*(1 - 0.5) = 2 mS`
+- `PD = IDQ*VDSQ = 2 mA * 9 V = 18 mW`
 
 ## หมายเหตุ
 

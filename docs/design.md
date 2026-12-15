@@ -49,7 +49,7 @@
 | FR-01 | สร้างชุดจุด transfer characteristic จาก Shockley ในช่วง `VP <= VGS <= 0` | `IDSS` (mA, >0), `VP` (V, <0), จำนวนจุด `n` | list ของ `(VGS [V], ID [mA])` |
 | FR-02 | จัดการ cutoff: ถ้า `VGS <= VP` ให้ `ID = 0` และไม่ใช้สมการกำลังสองต่อ | `VGS`, `VP` | `ID = 0` + สถานะ `CUTOFF` |
 | FR-03 | พล็อตกราฟ ID (mA) vs VGS (V) แกนมีหน่วย และ mark Q-point | ชุดจุด transfer + Q-point | ไฟล์ `outputs/transfer_curve.png` |
-| FR-04 | แก้สมการ self-bias ร่วมกับ Shockley: `VGS = -ID*RS` | `VDD` (V), `RD` (kΩ), `RS` (kΩ), `IDSS`, `VP` | `IDQ` (mA), `VGSQ` (V), `VDSQ` (V) |
+| FR-04 | แก้สมการ self-bias ร่วมกับ Shockley: `VGS = -ID*RS` | `VDD` (V), `RD` (kΩ), `RS` (kΩ), `IDSS`, `VP` | `IDQ` (mA), `VGSQ` (V), `VDSQ` (V) + รายละเอียด `VG/VS/VD`, `gm`, `PD` |
 | FR-05 | ตรวจ region/model validity: `VDS >= VGS - VP` คือ saturation; ถ้าไม่ผ่านต้องเตือน ไม่แสดงผลว่าสำเร็จ | Q-point + `VDD, RD, RS` | สถานะ `SATURATION` / `CUTOFF` / `WARNING: MODEL_NOT_APPLICABLE` |
 | FR-06 | ปฏิเสธอินพุตผิด: `IDSS <= 0`, `VP >= 0`, `VDD <= 0`, `RD < 0`, `RS < 0`, `VGS > 0` | อินพุตดิบ | ข้อความ error ชัดเจน + ไม่คำนวณต่อ |
 | FR-07 | มีจุดรันเดียว (CLI/notebook) พิมพ์ตารางผลพร้อมหน่วย และบอกคำสั่งรัน | อินพุต | ตารางผล + คำสั่งรันใน README |
@@ -99,6 +99,7 @@
 |------|-------|-----------|
 | Transfer points | `(V, mA)` | list ของ `(VGS, ID)` ภายในช่วงที่แบบจำลองใช้ได้ |
 | Q-point | `mA, V, V` | `IDQ`, `VGSQ`, `VDSQ` |
+| Q-point details | `V, mA, mS, mW` | `VG`, `VS`, `VD`, `VDS margin`, `ID/IDSS`, `gm0`, `gm`, `PD` |
 | Region status | — | `SATURATION` / `CUTOFF` / `WARNING: MODEL_NOT_APPLICABLE` |
 | Warnings | — | เหตุผลที่แบบจำลองใช้ไม่ได้ เช่น `VDS < VGS - VP` |
 | Plot | — | `outputs/transfer_curve.png` (ID vs VGS + Q-point) |

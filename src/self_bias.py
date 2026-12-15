@@ -75,10 +75,26 @@ def solve_qpoint(
         vdsq_v = 0.0
     status, warnings = classify_region(vgsq_v, vdsq_v, vp_v)
 
+    vs_v = idq_ma * rs_kohm
+    vd_v = vdd_v - idq_ma * rd_kohm
+    vds_margin_v = vdsq_v - (vgsq_v - vp_v)
+    id_ratio = idq_ma / idss_ma
+    gm0_ms = 2.0 * idss_ma / abs(vp_v)
+    gm_ms = 0.0 if vgsq_v <= vp_v else gm0_ms * (1.0 - vgsq_v / vp_v)
+    pd_mw = idq_ma * vdsq_v
+
     return {
         "idq_ma": idq_ma,
         "vgsq_v": vgsq_v,
         "vdsq_v": vdsq_v,
+        "vg_v": 0.0,
+        "vs_v": vs_v,
+        "vd_v": vd_v,
+        "vds_margin_v": vds_margin_v,
+        "id_ratio": id_ratio,
+        "gm0_ms": gm0_ms,
+        "gm_ms": gm_ms,
+        "pd_mw": pd_mw,
         "status": status,
         "warnings": warnings,
     }

@@ -11,6 +11,7 @@ Lab 05 — ENG29 2121 (งานเดี่ยว)
 - รับ `IDSS`, `VP` แล้วสร้างกราฟ Transfer Curve `ID (mA)` vs `VGS (V)` 1 เส้น
 - รับ `VDD`, `RD`, `RS` แล้วแก้สมการ self-bias (`VGS = -ID*RS`) ร่วมกับ Shockley
 - รายงาน `IDQ`, `VGSQ`, `VDSQ` และสถานะ `SATURATION` / `CUTOFF` / `WARNING: MODEL_NOT_APPLICABLE`
+- แสดงรายละเอียด Q-point: `VG`, `VS`, `VD`, `VDS margin`, `ID/IDSS`, `gm0`, `gm`, `PD`
 - mark Q-point บนกราฟและบันทึกเป็น PNG
 
 ## ข้อกำหนดระบบ
@@ -40,9 +41,25 @@ python -m src.cli --idss 8 --vp -4 --vdd 15 --rd 2 --rs 1 --out outputs/transfer
 N-channel JFET self-bias Q-point
 IDSS = 8.000 mA    VP = -4.000 V
 VDD  = 15.000 V     RD = 2.000 kOhm     RS = 1.000 kOhm
-IDQ  = 2.000 mA
-VGSQ = -2.000 V
-VDSQ = 9.000 V
+
+Q-point
+  IDQ  = 2.000 mA   (25.0 % of IDSS)
+  VGSQ = -2.000 V
+  VDSQ = 9.000 V
+  VG   = 0.000 V
+  VS   = 2.000 V
+  VD   = 11.000 V
+
+Model check
+  VGS - VP   = 2.000 V
+  VDS margin = 7.000 V   (VDSQ - (VGSQ - VP))
+  Saturation = PASS
+
+Small-signal / power
+  gm0 = 4.000 mS   (2*IDSS/|VP|)
+  gm  = 2.000 mS
+  PD  = 18.000 mW
+
 Region: SATURATION
 Transfer points: 101
 saved: outputs\transfer_curve.png
@@ -53,7 +70,8 @@ saved: outputs\transfer_curve.png
 python -m src.cli --idss 8 --vp -4 --vdd 6 --rd 2 --rs 1 --out outputs/transfer_curve_vdd6.png
 ```
 
-ผลลัพธ์จริง (สรุป): `VDSQ = 0.000 V`, `Region: WARNING: MODEL_NOT_APPLICABLE`
+ผลลัพธ์จริง (สรุป): `VDSQ = 0.000 V`, `VDS margin = -2.000 V`, `Saturation = FAIL`,
+`Region: WARNING: MODEL_NOT_APPLICABLE`, `PD = 0.000 mW`
 พร้อมข้อความเตือนว่า `VDSQ` ต่ำกว่า `VGS - VP` จึงไม่อยู่ใน saturation
 
 ```bash
