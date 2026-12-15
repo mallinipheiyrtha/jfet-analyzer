@@ -112,10 +112,13 @@
 
 ## 7. Architecture & Data Flow
 
-![Data flow and module boundaries](data-flow-diagram.png)
+![Data Flow: Input → Validation → Transfer Model / Self-Bias Solver → Plot + Warning](data-flow-diagram.png)
 
-**หลักการแบ่งโมดูล:** ชั้นคำนวณ (`jfet_model`, `self_bias`) เป็น pure function ไม่มี I/O; ชั้น `cli`
-ทำหน้าที่ parse/validate/format/render เท่านั้น ทำให้ตรวจสมการแยกจาก presentation ได้
+**ภาพนี้แสดงเฉพาะ 6 ส่วนที่ใบงานกำหนด** — Input, Validation, Transfer Model, Self-Bias Solver, Plot (Results) และ Warning — ไม่มีฟีเจอร์นอกขอบเขต
+
+**หลักการแบ่งโมดูล:** ชั้นคำนวณ (`jfet_model`, `self_bias`) เป็น pure function ไม่มี I/O;
+ชั้น `cli` ทำหน้าที่ parse/validate และประสานงานเท่านั้น ส่วน `report`/`plot` เป็น presentation
+ทำให้ตรวจสมการแยกจากรูปแบบการแสดงผลได้
 
 | โมดูล/ฟังก์ชัน | หน้าที่ | Input → Output | ชนิด |
 |----------------|---------|----------------|------|
@@ -124,12 +127,16 @@
 | `jfet_model.shockley_id(idss_ma, vp_v, vgs_v)` | กระแสที่ `VGS` หนึ่งค่า | `(mA, V, V)` → `mA` | pure |
 | `jfet_model.transfer_curve(idss_ma, vp_v, n_points)` | สร้างชุดจุด curve | `(mA, V, int)` → `list[(V, mA)]` | pure |
 | `self_bias.solve_qpoint(vdd_v, rd_kohm, rs_kohm, idss_ma, vp_v)` | แก้ `VGS=-ID*RS` ร่วม Shockley | `(V, kΩ, kΩ, mA, V)` → Q-point dict | pure |
-| `self_bias.classify_region(...)` | ตรวจ saturation/cutoff/model limit | Q-point + วงจร → status + warnings | pure |
-| `report.format_results(...)` | จัดตารางผลพร้อมหน่วย | ผลคำนวณ → ข้อความ | pure |
-| `plot.render_curve(...)` | วาดกราฟ + mark Q | จุด curve + Q → PNG | I/O |
+| `self_bias.classify_region(vgsq_v, vdsq_v, vp_v)` | ตรวจ saturation/cutoff/model limit | Q-point → status + warnings | pure |
+| `report.format_results(params, qpoint)` | จัดตารางผลพร้อมหน่วย | ผลคำนวณ → ข้อความ | pure |
+| `plot.render_curve(points, out_path, qpoint)` | วาดกราฟ + mark Q | จุด curve + Q → PNG | I/O |
 
-**Data flow:** `Input → Validate (units/ranges) → [Transfer Model | Self-Bias Solver] → Result + Plot → Student Verify`
-ถ้า validation หรือ region check ไม่ผ่าน จะไปที่ `Warning/Error` แทนการแสดงผลสำเร็จ
+**Data flow:** `Input → Validation → [Transfer Model | Self-Bias Solver → Region Check] → Results (table + 1 plot) + Warning/Error`
+ถ้า validation ไม่ผ่าน จะหยุดด้วย error; ถ้า region check ไม่ผ่าน จะได้ `WARNING: MODEL_NOT_APPLICABLE`
+พร้อมข้อความเตือน แทนการรายงานว่าเป็น Q-point ที่ใช้ได้
+
+**Warning path:** `classify_region` คืน `SATURATION` หรือ `WARNING: MODEL_NOT_APPLICABLE`
+โดย warning ถูกส่งต่อไปยัง `format_results` และพิมพ์ในรายงาน — ไม่ถูกกลืนหรือแปลงเป็นผลสำเร็จ
 
 ## 8. Design Decisions
 
