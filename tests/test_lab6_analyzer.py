@@ -364,11 +364,21 @@ class WebApiTests(unittest.TestCase):
         text = body.decode("utf-8")
         self.assertIn("FET Bias", text)
         self.assertIn("Q-Point", text)
+        self.assertIn("สัญลักษณ์ N-channel", text)
         for path, expected_type in [("/styles.css", "text/css"), ("/app.js", "text/javascript")]:
             status, ctype, body = self._get(path)
             self.assertEqual(status, 200, path)
             self.assertEqual(ctype, expected_type, path)
             self.assertGreater(len(body), 100)
+        # Schematic symbols must stay family-specific (JFET vs d-MOSFET vs e-MOSFET)
+        _, _, js = self._get("/app.js")
+        js_text = js.decode("utf-8")
+        for token in ["function fetSymbol", "sch-channel", "sch-body", "sch-junction", "family === \"JFET\"", "family === \"d-MOSFET\""]:
+            self.assertIn(token, js_text)
+        _, _, css = self._get("/styles.css")
+        css_text = css.decode("utf-8")
+        for token in [".sch-channel", ".sch-body", ".sch-junction"]:
+            self.assertIn(token, css_text)
 
     def test_cases_endpoint_returns_nine(self):
         import json

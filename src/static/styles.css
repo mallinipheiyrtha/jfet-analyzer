@@ -260,13 +260,23 @@ p:last-child { margin-bottom: 0; }
 .schematic svg { display: block; width: 100%; height: auto; }
 .sch-wire { fill: none; stroke: #294b63; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sch-comp { fill: #fff; stroke: #294b63; stroke-width: 2; }
-.sch-symbol { fill: none; stroke: #103658; stroke-width: 2.3; stroke-linecap: round; }
+.sch-symbol { fill: none; stroke: #103658; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
 .sch-symbol-fill { fill: #103658; stroke: none; }
+.sch-channel { stroke-width: 3.2; }
+.sch-body { stroke-width: 1.8; }
+.sch-junction { fill: #294b63; stroke: none; }
+.sch-sign { fill: #a65a2c; font-size: 12px; font-weight: 800; font-family: Tahoma, Arial, sans-serif; }
 .sch-gate-gap { fill: none; stroke: #103658; stroke-width: 2.3; stroke-linecap: round; }
 .sch-label { fill: #17344b; font-size: 12px; font-family: Tahoma, Arial, sans-serif; }
 .sch-value { fill: #07766e; font-size: 11.5px; font-weight: 700; font-family: Tahoma, Arial, sans-serif; }
 .sch-muted { fill: #486275; font-size: 10.5px; font-family: Tahoma, Arial, sans-serif; }
 .sch-accent { fill: #a65a2c; }
+.symbol-key {
+  margin-top: 7px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  line-height: 1.45;
+}
 
 /* Results */
 .status-row {

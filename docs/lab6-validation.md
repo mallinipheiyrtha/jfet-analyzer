@@ -108,7 +108,27 @@ EE06 `VGSQ = +0.747 V` ซึ่งเป็น physical root ที่เลื
 - Drain Load Line ใช้แกน `VDS (V) / ID (mA)` แยกจาก Transfer Curve `VGS (V) / ID (mA)`
 - กรณี Cutoff แสดง Q ที่ `IDQ = 0 mA` และไม่วาด Q เป็น Saturation
 
-## 6. Automated Verification
+## 6. Schematic & Symbol Consistency (ER-05)
+
+Schematic ใช้สัญลักษณ์ N-channel มาตรฐานและแยกตระกูลอุปกรณ์อย่างชัดเจน:
+
+| อุปกรณ์ | สัญลักษณ์ที่วาด | ขาและโทโพโลยี |
+|---|---|---|
+| JFET N-channel | เส้น Channel ต่อเนื่อง + ลูกศรที่ Gate ชี้เข้าหา Channel | D ด้านบน, S ด้านล่าง, G ด้านซ้าย |
+| d-MOSFET N-channel | Gate plate แยกจาก Channel + Channel เส้นต่อเนื่อง + ลูกศรที่ Body ชี้เข้าหา Channel และต่อไปยัง Source | D ด้านบน, S ด้านล่าง, G ด้านซ้าย |
+| e-MOSFET N-channel | Gate plate แยกจาก Channel + Channel เส้นขาด 3 ส่วน + ลูกศรที่ Body ชี้เข้าหา Channel และต่อไปยัง Source | D ด้านบน, S ด้านล่าง, G ด้านซ้าย |
+
+การต่อวงจรตรงกับสมการของแต่ละกรณี:
+
+- **Fixed Bias (EE01, EE04, EE07):** VG source ต่อระหว่าง Gate กับ Ground, Source ต่อ Ground, RD จาก VDD ไป Drain
+- **Self-Bias (EE02, EE05):** RG จาก Gate ไป Ground, RS จาก Source ไป Ground, RD จาก VDD ไป Drain
+- **Voltage-Divider (EE03, EE06, EE08):** R1 จาก VDD ไป Gate node, R2 จาก Gate node ไป Ground, RS จาก Source ไป Ground, RD จาก VDD ไป Drain (มี junction dot ที่ Gate node)
+- **Drain-to-Gate Feedback (EE09):** RG ต่อจาก Drain node กลับไป Gate, Source ต่อ Ground (RS = 0), RD จาก VDD ไป Drain node (มี junction dot ที่ Drain node)
+
+ตรวจผ่าน Chromium แล้วว่าทั้ง 3 ตระกูลแสดงสัญลักษณ์ต่างกันจริง, ค่าอุปกรณ์ที่แสดงตรงกับ input ปัจจุบัน,
+และไม่มี JavaScript error
+
+## 7. Automated Verification
 
 ```bash
 python -m unittest tests.test_lab6_analyzer -v

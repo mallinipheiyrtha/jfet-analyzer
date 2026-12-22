@@ -17,7 +17,7 @@ Web Application สำหรับวิเคราะห์ **DC Q-point** ข
 - กราฟ SVG สองชุด:
   1. **Transfer Characteristic × Bias Line** บนแกน `VGS (V)` / `ID (mA)` พร้อม Q-point
   2. **DC Drain Load Line** บนแกน `VDS (V)` / `ID (mA)` พร้อม Q-point (ER-04)
-- Schematic SVG แยกสัญลักษณ์ JFET / d-MOSFET / e-MOSFET และ topology ของวงจรจริง (ER-05)
+- Schematic SVG ใช้สัญลักษณ์ N-channel มาตรฐานและแยกตระกูลชัดเจน — JFET (ลูกศรที่ Gate ชี้เข้า Channel), d-MOSFET (Channel ต่อเนื่อง), e-MOSFET (Channel ขาด 3 ส่วน) — MOSFET มี Body arrow ต่อลง Source พร้อม topology และค่าอุปกรณ์จริง (ER-05)
 - ไม่มี dependency เพิ่มจาก Lab 5 (matplotlib ยังคงใช้เฉพาะ CLI เดิม)
 
 ## วิธีติดตั้งและเปิดระบบ

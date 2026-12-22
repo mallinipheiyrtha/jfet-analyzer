@@ -479,13 +479,62 @@ function resistorV(x, yTop, label, value, side = "right") {
 
 function resistorH(xLeft, y, label, value) {
   return `
-    <rect class="sch-comp" x="${xLeft}" y="${y - 8}" width="34" height="16" rx="2"/>
-    <text class="sch-label" x="${xLeft + 17}" y="${y - 14}" text-anchor="middle">${esc(label)}</text>
-    <text class="sch-value" x="${xLeft + 17}" y="${y + 24}" text-anchor="middle">${esc(value)}</text>`;
+    <rect class="sch-comp" x="${xLeft}" y="${y - 8}" width="36" height="16" rx="2"/>
+    <text class="sch-label" x="${xLeft + 18}" y="${y - 14}" text-anchor="middle">${esc(label)}</text>
+    <text class="sch-value" x="${xLeft + 18}" y="${y + 25}" text-anchor="middle">${esc(value)}</text>`;
+}
+
+function junctionDot(x, y) {
+  return `<circle class="sch-junction" cx="${x}" cy="${y}" r="3"/>`;
 }
 
 function schematicValue(value) {
   return `${trimNum(value, 2)} kΩ`;
+}
+
+/* Standard N-channel symbols, drain on top and source on the bottom:
+   - JFET: solid channel, gate arrow pointing INTO the channel.
+   - d-MOSFET: insulated gate, continuous channel, body arrow pointing INTO the channel.
+   - e-MOSFET: insulated gate, broken 3-segment channel, body arrow pointing INTO the channel. */
+function fetSymbol(family) {
+  const CX = 252;
+  const midY = 169;
+  const channelTop = 143;
+  const channelBottom = 195;
+  const parts = [];
+
+  // Drain and source leads
+  parts.push(`<path class="sch-symbol" d="M${CX} 134 V${channelTop}"/>`);
+  parts.push(`<path class="sch-symbol" d="M${CX} ${channelBottom} V204"/>`);
+
+  if (family === "JFET") {
+    parts.push(`<path class="sch-symbol sch-channel" d="M${CX} ${channelTop} V${channelBottom}"/>`);
+    parts.push(`<path class="sch-symbol" d="M184 ${midY} H237"/>`);
+    parts.push(`<path class="sch-symbol-fill" d="M250 ${midY} L236 ${midY - 7} L236 ${midY + 7} Z"/>`);
+    parts.push(junctionDot(CX, midY));
+    return parts.join("");
+  }
+
+  // Insulated gate plate separated from the channel
+  const gateX = 230;
+  parts.push(`<path class="sch-symbol" d="M184 ${midY} H${gateX}"/>`);
+  parts.push(`<path class="sch-symbol" d="M${gateX} 147 V191"/>`);
+
+  if (family === "d-MOSFET") {
+    // Depletion mode: continuous channel
+    parts.push(`<path class="sch-symbol sch-channel" d="M${CX} ${channelTop} V${channelBottom}"/>`);
+  } else {
+    // Enhancement mode: normally-off, broken channel (three segments)
+    parts.push(`<path class="sch-symbol sch-channel" d="M${CX} ${channelTop} V157"/>`);
+    parts.push(`<path class="sch-symbol sch-channel" d="M${CX} 162 V176"/>`);
+    parts.push(`<path class="sch-symbol sch-channel" d="M${CX} 181 V${channelBottom}"/>`);
+  }
+
+  // Body/substrate lead tied to the source; arrow points into the channel (N-channel)
+  parts.push(`<path class="sch-symbol sch-body" d="M${CX} ${midY} H274 V220 H${CX}"/>`);
+  parts.push(`<path class="sch-symbol-fill" d="M${CX + 2} ${midY} L${CX + 16} ${midY - 6.5} L${CX + 16} ${midY + 6.5} Z"/>`);
+  parts.push(junctionDot(CX, 220));
+  return parts.join("");
 }
 
 function renderSchematic(family, bias, params, result) {
@@ -506,127 +555,99 @@ function renderSchematic(family, bias, params, result) {
     : family === "d-MOSFET"
       ? "d-MOSFET (depletion)"
       : "e-MOSFET (enhancement)";
+  const biasLabel = bias === "FEEDBACK"
+    ? "Drain-to-Gate Feedback"
+    : bias === "SELF"
+      ? "Self-Bias"
+      : bias === "DIVIDER"
+        ? "Voltage-Divider Bias"
+        : "Fixed Bias";
 
-  // Wires common to all topologies
-  const wires = [
-    // top supply rail and drain resistor path
-    `<path class="sch-wire" d="M120 34 H320"/>`,
-    `<path class="sch-wire" d="M300 34 V48"/>`,
-    `<path class="sch-wire" d="M300 82 V96 H242"/>`,
-    `<path class="sch-wire" d="M242 96 V132"/>`,
-    // ground rail
-    `<path class="sch-wire" d="M120 282 H320"/>`,
-    // ground symbol
-    `<path class="sch-wire" d="M220 282 V292"/>`,
-    `<path class="sch-wire" d="M210 292 H230"/>`,
-    `<path class="sch-wire" d="M214 297 H226"/>`,
-    `<path class="sch-wire" d="M218 302 H222"/>`,
-  ];
+  const parts = [];
+  const dots = [];
 
-  // Drain resistor
-  const custom = [
-    `<rect class="sch-comp" x="292" y="48" width="16" height="34" rx="2"/>`,
-    `<text class="sch-label" x="316" y="62">RD</text>`,
-    `<text class="sch-value" x="316" y="76">${esc(rdLabel)}</text>`,
-    `<text class="sch-label" x="220" y="22" text-anchor="middle">VDD = ${esc(trimNum(vdd, 2))} V</text>`,
-    `<text class="sch-label" x="16" y="18">${esc(familyLabel)}</text>`,
-    `<text class="sch-label" x="16" y="33">${esc(bias === "FEEDBACK" ? "Drain-to-Gate Feedback" : bias === "SELF" ? "Self-Bias" : bias === "DIVIDER" ? "Voltage-Divider Bias" : "Fixed Bias")}</text>`,
-  ];
+  // Headings
+  parts.push(`<text class="sch-label" x="16" y="18">${esc(familyLabel)}</text>`);
+  parts.push(`<text class="sch-label" x="16" y="33">${esc(biasLabel)}</text>`);
+  parts.push(`<text class="sch-label" x="236" y="27" text-anchor="middle">VDD = ${esc(trimNum(vdd, 2))} V</text>`);
 
-  // Transistor symbol
-  if (family === "JFET") {
-    custom.push(
-      `<path class="sch-symbol" d="M242 132 V142"/>`,
-      `<path class="sch-symbol" d="M242 142 V194" stroke-width="3.2"/>`,
-      `<path class="sch-symbol" d="M242 194 V204"/>`,
-      `<path class="sch-symbol" d="M178 168 H232"/>`,
-      `<path class="sch-symbol-fill" d="M240 168 L227 161 L227 175 Z"/>`,
-    );
-  } else {
-    // Insulated gate plate separated from channel
-    const gateTop = family === "e-MOSFET" ? 142 : 146;
-    const gateBottom = family === "e-MOSFET" ? 194 : 190;
-    custom.push(
-      `<path class="sch-symbol" d="M178 168 H216"/>`,
-      `<path class="sch-symbol" d="M216 ${gateTop} V${gateBottom}"/>`,
-    );
-    if (family === "d-MOSFET") {
-      custom.push(`<path class="sch-symbol" d="M242 142 V194"/>`);
-    } else {
-      custom.push(
-        `<path class="sch-symbol" d="M242 142 V156"/>`,
-        `<path class="sch-symbol" d="M242 163 V176"/>`,
-        `<path class="sch-symbol" d="M242 183 V196"/>`,
-      );
-    }
-    custom.push(`<path class="sch-symbol" d="M242 132 V142"/>`);
-    custom.push(`<path class="sch-symbol" d="M242 196 V204"/>`);
-  }
+  // Supply rail, drain resistor RD, and drain lead
+  parts.push(`<path class="sch-wire" d="M122 40 H312"/>`);
+  parts.push(`<path class="sch-wire" d="M312 40 V54"/>`);
+  parts.push(`<rect class="sch-comp" x="304" y="54" width="16" height="34" rx="2"/>`);
+  parts.push(`<text class="sch-label" x="326" y="68">RD</text>`);
+  parts.push(`<text class="sch-value" x="326" y="82">${esc(rdLabel)}</text>`);
+  parts.push(`<path class="sch-wire" d="M312 88 V106 H252 V134"/>`);
 
-  // Source resistor or grounded source
-  if (rs > 0) {
-    custom.push(`<path class="sch-wire" d="M242 204 V226"/>`);
-    custom.push(resistorV(242, 226, "RS", rsLabel, "right"));
-    custom.push(`<path class="sch-wire" d="M242 260 V282"/>`);
-  } else {
-    custom.push(`<path class="sch-wire" d="M242 204 V282"/>`);
-    custom.push(`<text class="sch-muted" x="254" y="250">RS = 0 · Source grounded</text>`);
-  }
+  // Ground rail and ground symbol
+  parts.push(`<path class="sch-wire" d="M122 286 H252"/>`);
+  parts.push(`<path class="sch-wire" d="M187 286 V296 M177 296 H197 M181 301 H193 M185 306 H189"/>`);
+  dots.push(junctionDot(187, 286));
 
-  // Gate network by bias
+  // Gate network for the selected bias topology
   if (bias === "FIXED") {
-    custom.push(
-      `<path class="sch-wire" d="M178 168 H120 V217"/>`,
-      `<circle class="sch-comp" cx="120" cy="228" r="11"/>`,
-      `<text class="sch-label" x="104" y="224" text-anchor="end">VG</text>`,
-      `<text class="sch-value" x="104" y="238" text-anchor="end">${esc(trimNum(vg, 3))} V</text>`,
-      `<path class="sch-wire" d="M120 239 V282"/>`,
-    );
+    parts.push(`<path class="sch-wire" d="M184 169 H122 V218"/>`);
+    parts.push(`<circle class="sch-comp" cx="122" cy="230" r="12"/>`);
+    const topSign = vg >= 0 ? "+" : "-";
+    const bottomSign = vg >= 0 ? "-" : "+";
+    parts.push(`<text class="sch-sign" x="139" y="225">${topSign}</text>`);
+    parts.push(`<text class="sch-sign" x="139" y="245">${bottomSign}</text>`);
+    parts.push(`<text class="sch-label" x="102" y="226" text-anchor="end">VG</text>`);
+    parts.push(`<text class="sch-value" x="102" y="240" text-anchor="end">${esc(trimNum(vg, 3))} V</text>`);
+    parts.push(`<path class="sch-wire" d="M122 242 V286"/>`);
   } else if (bias === "SELF") {
     const rgLabel = schematicValue(Number(params.rg_kohm || 0));
-    custom.push(
-      `<path class="sch-wire" d="M178 168 H120 V186"/>`,
-      resistorV(120, 186, "RG", rgLabel, "right"),
-      `<path class="sch-wire" d="M120 220 V282"/>`,
-    );
+    parts.push(`<path class="sch-wire" d="M184 169 H122 V196"/>`);
+    parts.push(resistorV(122, 196, "RG", rgLabel, "right"));
+    parts.push(`<path class="sch-wire" d="M122 230 V286"/>`);
   } else if (bias === "DIVIDER") {
     const r1 = schematicValue(Number(params.r1_kohm));
     const r2 = schematicValue(Number(params.r2_kohm));
-    custom.push(
-      `<path class="sch-wire" d="M120 34 V48"/>`,
-      resistorV(120, 48, "R1", r1, "right"),
-      `<path class="sch-wire" d="M120 82 V168"/>`,
-      `<path class="sch-wire" d="M120 168 H178"/>`,
-      `<path class="sch-wire" d="M120 168 V220"/>`,
-      resistorV(120, 220, "R2", r2, "right"),
-      `<path class="sch-wire" d="M120 254 V282"/>`,
-    );
+    parts.push(`<path class="sch-wire" d="M122 40 V54"/>`);
+    parts.push(resistorV(122, 54, "R1", r1, "right"));
+    parts.push(`<path class="sch-wire" d="M122 88 V228"/>`);
+    parts.push(`<path class="sch-wire" d="M122 169 H184"/>`);
+    parts.push(resistorV(122, 228, "R2", r2, "right"));
+    parts.push(`<path class="sch-wire" d="M122 262 V286"/>`);
+    dots.push(junctionDot(122, 169));
   } else if (bias === "FEEDBACK") {
     const rgLabel = schematicValue(Number(params.rg_kohm || 0));
-    custom.push(
-      `<path class="sch-wire" d="M178 168 H126 V96 H142"/>`,
-      resistorH(142, 96, "RG", rgLabel),
-      `<path class="sch-wire" d="M176 96 H242"/>`,
-    );
+    parts.push(`<path class="sch-wire" d="M184 169 H130 V106 H146"/>`);
+    parts.push(resistorH(146, 106, "RG", rgLabel));
+    parts.push(`<path class="sch-wire" d="M182 106 H252"/>`);
+    dots.push(junctionDot(252, 106));
   }
+
+  // Source resistor (or a direct source-to-ground connection)
+  if (rs > 0) {
+    parts.push(`<path class="sch-wire" d="M252 204 V228"/>`);
+    parts.push(resistorV(252, 228, "RS", rsLabel, "right"));
+    parts.push(`<path class="sch-wire" d="M252 262 V286"/>`);
+  } else {
+    parts.push(`<path class="sch-wire" d="M252 204 V286"/>`);
+    parts.push(`<text class="sch-muted" x="264" y="252">RS = 0 · source grounded</text>`);
+  }
+
+  // Device symbol
+  parts.push(fetSymbol(family));
 
   // Pin labels
-  custom.push(
-    `<text class="sch-muted" x="258" y="124">D</text>`,
-    `<text class="sch-muted" x="258" y="214">S</text>`,
-    `<text class="sch-muted" x="160" y="158">G</text>`,
-  );
+  parts.push(`<text class="sch-muted" x="240" y="130" text-anchor="end">D</text>`);
+  parts.push(`<text class="sch-muted" x="240" y="216" text-anchor="end">S</text>`);
+  parts.push(`<text class="sch-muted" x="196" y="158">G</text>`);
 
-  // Optional live Q annotation near transistor
+  // Junction dots on top of the wires
+  parts.push(dots.join(""));
+
+  // Live Q annotation
   if (result?.qpoint) {
     const q = result.qpoint;
-    custom.push(`<text class="sch-value" x="16" y="314">IDQ = ${fmt(q.idq_ma, 2)} mA · VGSQ = ${fmt(q.vgsq_v, 2)} V · VDSQ = ${fmt(q.vdsq_v, 2)} V</text>`);
+    parts.push(`<text class="sch-value" x="16" y="318">IDQ = ${fmt(q.idq_ma, 2)} mA · VGSQ = ${fmt(q.vgsq_v, 2)} V · VDSQ = ${fmt(q.vdsq_v, 2)} V</text>`);
   }
 
-  host.innerHTML = `<svg viewBox="0 0 440 320" role="img" aria-label="Schematic ${esc(family)} ${esc(bias)}">
-    <title>${esc(familyLabel)} — ${esc(bias)}</title>
-    ${wires.join("")}
-    ${custom.join("")}
+  host.innerHTML = `<svg viewBox="0 0 440 326" role="img" aria-label="Schematic ${esc(family)} ${esc(bias)}">
+    <title>${esc(familyLabel)} — ${esc(biasLabel)}</title>
+    ${parts.join("\n")}
   </svg>`;
 }
 
