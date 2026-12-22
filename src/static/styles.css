@@ -582,25 +582,23 @@ p:last-child { margin-bottom: 0; }
 
 /* ---------- Study notes & footer ---------- */
 
-.study-notes { background: #fbfaf4; padding: 7px 13px; border-radius: 13px; flex: none; }
+.study-notes { background: #fbfaf4; padding: 7px 13px 8px; border-radius: 13px; flex: none; }
 
-.study-notes summary {
-  cursor: pointer;
+.study-notes .notes-title {
+  margin: 0;
   font-weight: 750;
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   color: var(--heading);
 }
 
-.study-notes summary:hover { color: var(--clay-dark); }
-
 .notes-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 10px;
-  margin-top: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 10px;
+  margin-top: 4px;
 }
 
-.notes-grid p { color: var(--muted); font-size: 0.7rem; line-height: 1.45; }
+.notes-grid p { color: var(--muted); font-size: 0.66rem; line-height: 1.38; }
 .notes-grid code { background: var(--paper); color: #56614f; padding: 1px 5px; border-radius: 5px; font-size: 0.68rem; }
 
 .footer {
