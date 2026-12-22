@@ -15,15 +15,17 @@
     </div>
   </header>
 
+  <section class="case-strip" aria-label="เลือกกรณีวงจร">
+    <div class="case-strip-head">
+      <p class="kicker">STEP 1</p>
+      <h2>เลือกกรณีวงจร</h2>
+    </div>
+    <div id="case-list" class="case-list" role="listbox" aria-label="EE01 ถึง EE09"></div>
+  </section>
+
   <main class="layout">
     <aside class="sidebar">
-      <section class="panel">
-        <p class="kicker">STEP 1</p>
-        <h2>เลือกกรณีวงจร</h2>
-        <div id="case-list" class="case-list" role="listbox" aria-label="EE01 ถึง EE09"></div>
-      </section>
-
-      <section class="panel">
+      <section class="panel params-panel">
         <p class="kicker">STEP 2</p>
         <h2>พารามิเตอร์วงจร</h2>
         <form id="param-form" novalidate>
@@ -42,15 +44,14 @@
         <h2>วงจรไบอัสที่เลือก</h2>
         <div id="schematic" class="schematic" aria-live="polite"></div>
         <p id="schematic-caption" class="muted small"></p>
-        <p class="symbol-key muted small">
-          <strong>สัญลักษณ์ N-channel:</strong> JFET = ลูกศรที่ Gate ชี้เข้าหา Channel ·
-          d-MOSFET = Channel เส้นต่อเนื่อง · e-MOSFET = Channel เส้นขาด 3 ส่วน ·
-          ลูกศรที่ Body ชี้เข้าหา Channel และต่อลง Source
-        </p>
+        <details class="symbol-key muted small">
+          <summary>สัญลักษณ์ N-channel</summary>
+          <p><strong>JFET</strong> = ลูกศรที่ Gate ชี้เข้าหา Channel · <strong>d-MOSFET</strong> = Channel เส้นต่อเนื่อง · <strong>e-MOSFET</strong> = Channel เส้นขาด 3 ส่วน · ลูกศรที่ Body ชี้เข้าหา Channel และต่อลง Source</p>
+        </details>
       </section>
     </aside>
 
-    <section class="content">
+    <div class="content content-left">
       <section class="panel results-panel" aria-live="polite">
         <div class="status-row">
           <div>
@@ -58,31 +59,18 @@
             <h2 id="case-title">กำลังโหลด…</h2>
             <p id="case-description" class="muted"></p>
           </div>
-          <span id="status-badge" class="badge">…</span>
+          <span id="status-badge" class="badge math">…</span>
         </div>
         <div id="warnings" class="warnings" hidden></div>
         <div id="q-cards" class="cards"></div>
         <div id="node-grid" class="node-grid"></div>
       </section>
 
-      <section class="panel">
+      <section class="panel equations-panel">
         <p class="kicker">EQUATION TRACE</p>
         <h2>สมการ การแทนค่า และการตรวจ Operating Region</h2>
         <ol id="steps" class="steps"></ol>
       </section>
-
-      <div class="graphs-grid">
-        <section class="panel graph-panel">
-          <p class="kicker">GRAPH A</p>
-          <h2 id="transfer-title">Transfer Characteristic × Bias Line</h2>
-          <div id="transfer-graph" class="graph"></div>
-        </section>
-        <section class="panel graph-panel">
-          <p class="kicker">GRAPH B</p>
-          <h2 id="load-title">DC Drain Load Line</h2>
-          <div id="load-graph" class="graph"></div>
-        </section>
-      </div>
 
       <details class="panel study-notes">
         <summary>อ่านกราฟและตีความผลอย่างไร</summary>
@@ -101,12 +89,25 @@
           </div>
         </div>
       </details>
-    </section>
-  </main>
 
-  <footer class="footer">
-    <p>Lab 06 · Engineering Requirements · Student-designed Web UI · Pure Python solver + vanilla JavaScript/SVG</p>
-  </footer>
+      <footer class="footer">
+        <p>Lab 06 · Engineering Requirements · Student-designed Web UI · Pure Python solver + vanilla JavaScript/SVG</p>
+      </footer>
+    </div>
+
+    <div class="content content-right">
+      <section class="panel graph-panel">
+        <p class="kicker">GRAPH A</p>
+        <h2 id="transfer-title">Transfer Characteristic × Bias Line</h2>
+        <div id="transfer-graph" class="graph"></div>
+      </section>
+      <section class="panel graph-panel">
+        <p class="kicker">GRAPH B</p>
+        <h2 id="load-title">DC Drain Load Line</h2>
+        <div id="load-graph" class="graph"></div>
+      </section>
+    </div>
+  </main>
 
   <script src="/app.js"></script>
 </body>

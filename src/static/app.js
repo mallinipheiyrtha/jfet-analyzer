@@ -105,6 +105,13 @@ async function init() {
   }
 }
 
+const BIAS_SHORT = {
+  "Fixed Bias": "Fixed",
+  "Self-Bias": "Self",
+  "Voltage-Divider Bias": "Divider",
+  "Drain-to-Gate Feedback": "Feedback",
+};
+
 function renderCaseList() {
   const list = $("#case-list");
   list.innerHTML = "";
@@ -119,7 +126,7 @@ function renderCaseList() {
       <span class="code">${esc(item.code)}</span>
       <span>
         <span class="case-name">${esc(item.family)}</span>
-        <span class="case-bias">${esc(item.bias_label)}</span>
+        <span class="case-bias">${esc(BIAS_SHORT[item.bias_label] || item.bias_label)}</span>
       </span>`;
     button.addEventListener("click", () => selectCase(item.code));
     list.appendChild(button);
@@ -433,8 +440,8 @@ function renderChart(container, graph, captionText) {
   if (!(ymax > 0)) ymax = 1;
 
   const width = 560;
-  const height = 390;
-  const m = { left: 64, right: 18, top: 16, bottom: 54 };
+  const height = 300;
+  const m = { left: 60, right: 16, top: 14, bottom: 44 };
   const plotW = width - m.left - m.right;
   const plotH = height - m.top - m.bottom;
   const xScale = (value) => m.left + ((Number(value) - xmin) / (xmax - xmin)) * plotW;
@@ -462,8 +469,8 @@ function renderChart(container, graph, captionText) {
 
   parts.push(`<line class="axis" x1="${m.left}" y1="${m.top}" x2="${m.left}" y2="${m.top + plotH}"/>`);
   parts.push(`<line class="axis" x1="${m.left}" y1="${m.top + plotH}" x2="${m.left + plotW}" y2="${m.top + plotH}"/>`);
-  parts.push(`<text class="axis-label" x="${(m.left + plotW / 2).toFixed(1)}" y="${height - 12}" text-anchor="middle">${mathSvg(graph.x_label)}</text>`);
-  parts.push(`<text class="axis-label" x="16" y="${(m.top + plotH / 2).toFixed(1)}" text-anchor="middle" transform="rotate(-90 16 ${(m.top + plotH / 2).toFixed(1)})">${mathSvg(graph.y_label)}</text>`);
+  parts.push(`<text class="axis-label" x="${(m.left + plotW / 2).toFixed(1)}" y="${height - 9}" text-anchor="middle">${mathSvg(graph.x_label)}</text>`);
+  parts.push(`<text class="axis-label" x="14" y="${(m.top + plotH / 2).toFixed(1)}" text-anchor="middle" transform="rotate(-90 14 ${(m.top + plotH / 2).toFixed(1)})">${mathSvg(graph.y_label)}</text>`);
 
   parts.push(`<g clip-path="url(#${clipId})">`);
   for (const item of series) {

@@ -382,6 +382,9 @@ class WebApiTests(unittest.TestCase):
         css_text = css.decode("utf-8")
         for token in [".sch-channel", ".sch-body", ".sch-junction", ".math sub", ".math sup"]:
             self.assertIn(token, css_text)
+        # Single-viewport dashboard layout: full-height shell + compact 9-column case strip
+        for token in ["height: 100vh", "overflow: hidden", ".case-strip", "grid-template-columns: repeat(9"]:
+            self.assertIn(token, css_text)
 
     def test_cases_endpoint_returns_nine(self):
         import json
