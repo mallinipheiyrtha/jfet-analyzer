@@ -429,27 +429,27 @@ function renderChart(container, graph, captionText) {
   parts.push(`<g clip-path="url(#${clipId})">`);
   for (const item of series) {
     const points = item.points.map((point) => `${xScale(point[0]).toFixed(2)},${yScale(point[1]).toFixed(2)}`).join(" ");
-    parts.push(`<polyline points="${points}" fill="none" stroke="${esc(item.color || "#0c7c83")}" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`);
+    parts.push(`<polyline points="${points}" fill="none" stroke="${esc(item.color || "#658457")}" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`);
   }
   parts.push(`</g>`);
 
   if (qpoint) {
     const qx = xScale(qpoint[0]);
     const qy = yScale(qpoint[1]);
-    parts.push(`<line x1="${qx.toFixed(2)}" y1="${qy.toFixed(2)}" x2="${qx.toFixed(2)}" y2="${m.top + plotH}" stroke="#8095a2" stroke-width="1.4" stroke-dasharray="5 5"/>`);
-    parts.push(`<line x1="${m.left}" y1="${qy.toFixed(2)}" x2="${qx.toFixed(2)}" y2="${qy.toFixed(2)}" stroke="#8095a2" stroke-width="1.4" stroke-dasharray="5 5"/>`);
-    parts.push(`<circle cx="${qx.toFixed(2)}" cy="${qy.toFixed(2)}" r="6.2" fill="#103658" stroke="#ffffff" stroke-width="2.5"/>`);
+    parts.push(`<line x1="${qx.toFixed(2)}" y1="${qy.toFixed(2)}" x2="${qx.toFixed(2)}" y2="${m.top + plotH}" stroke="#b9a78f" stroke-width="1.4" stroke-dasharray="5 5"/>`);
+    parts.push(`<line x1="${m.left}" y1="${qy.toFixed(2)}" x2="${qx.toFixed(2)}" y2="${qy.toFixed(2)}" stroke="#b9a78f" stroke-width="1.4" stroke-dasharray="5 5"/>`);
+    parts.push(`<circle cx="${qx.toFixed(2)}" cy="${qy.toFixed(2)}" r="6.2" fill="#3f3429" stroke="#fffdf8" stroke-width="2.5"/>`);
     const alignEnd = qx > m.left + plotW * 0.66;
     const tx = alignEnd ? qx - 10 : qx + 10;
     const ty = qy < m.top + 26 ? qy + 21 : qy - 11;
     const qLabel = `Q (${trimNum(qpoint[0], 2)} V, ${trimNum(qpoint[1], 2)} mA)`;
-    parts.push(`<text class="q-label" x="${tx.toFixed(2)}" y="${ty.toFixed(2)}" text-anchor="${alignEnd ? "end" : "start"}" paint-order="stroke" stroke="#ffffff" stroke-width="3">${esc(qLabel)}</text>`);
+    parts.push(`<text class="q-label" x="${tx.toFixed(2)}" y="${ty.toFixed(2)}" text-anchor="${alignEnd ? "end" : "start"}" paint-order="stroke" stroke="#fffdf8" stroke-width="3">${esc(qLabel)}</text>`);
   } else {
     parts.push(`<text class="tick-label" x="${(m.left + plotW / 2).toFixed(1)}" y="${(m.top + plotH / 2).toFixed(1)}" text-anchor="middle">ไม่พบ Q-point ที่ใช้ได้สำหรับอินพุตชุดนี้</text>`);
   }
 
   const legendItems = series.map((item) => `
-    <span class="legend-item" style="color:${esc(item.color || "#0c7c83")}">
+    <span class="legend-item" style="color:${esc(item.color || "#658457")}">
       <span class="legend-swatch"></span><span style="color:var(--muted)">${esc(item.name)}</span>
     </span>`);
   if (qpoint) {

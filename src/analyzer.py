@@ -507,10 +507,10 @@ def _build_transfer_graph(
     series = [
         {
             "name": curve_name,
-            "color": "#0c7c83",
+            "color": "#658457",
             "points": [[x, y] for x, y in curve],
         },
-        {"name": bias_name, "color": "#c0742f", "points": bias_points},
+        {"name": bias_name, "color": "#c46f4c", "points": bias_points},
     ]
     return {
         "title": "Transfer Characteristic × Bias Line",
@@ -553,7 +553,7 @@ def _build_load_graph(case: dict, params: dict, qpoint: dict | None) -> dict:
         "series": [
             {
                 "name": line_name,
-                "color": "#4a6c9f",
+                "color": "#8f6b4a",
                 "points": [[float(x), float(y)] for x, y in points],
             }
         ],
