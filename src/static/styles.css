@@ -440,6 +440,21 @@ p:last-child { margin-bottom: 0; }
 
 /* ---------- Equations ---------- */
 
+.math i {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 1.04em;
+}
+
+.math sub, .math sup {
+  font-size: 0.72em;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+.math sup { top: -0.48em; }
+.math sub { bottom: -0.22em; }
+
 .steps {
   margin: 2px 0 0;
   padding-left: 1.4em;

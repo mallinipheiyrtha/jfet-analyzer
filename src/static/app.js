@@ -29,6 +29,45 @@ function trimNum(value, digits = 2) {
   return text.includes(".") ? text.replace(/\.?0+$/, "") : text;
 }
 
+/* ---------- Math notation helpers ---------- */
+
+const MATH_SYMBOLS = {
+  VGSQ: ["V", "GSQ"], VDSQ: ["V", "DSQ"], IDSS: ["I", "DSS"], IDQ: ["I", "DQ"],
+  VGS: ["V", "GS"], VDS: ["V", "DS"], VDD: ["V", "DD"],
+  VP: ["V", "P"], VT: ["V", "T"], VG: ["V", "G"], VS: ["V", "S"], VD: ["V", "D"],
+  RD: ["R", "D"], RS: ["R", "S"], RG: ["R", "G"], R1: ["R", "1"], R2: ["R", "2"],
+  ID: ["I", "D"], IG: ["I", "G"], K: ["K", ""],
+};
+const MATH_TOKEN_RE = /\b(VGSQ|VDSQ|IDSS|IDQ|VDD|VGS|VDS|VP|VT|VG|VS|VD|RD|RS|RG|R1|R2|ID|IG|K)\b/g;
+
+function mathOperators(raw) {
+  return esc(String(raw ?? ""))
+    .replace(/&lt;=/g, "≤")
+    .replace(/&gt;=/g, "≥")
+    .replace(/->/g, "→")
+    .replace(/ - /g, " − ")
+    .replace(/= -/g, "= −")
+    .replace(/\(-/g, "(−");
+}
+
+function mathHtml(raw) {
+  return mathOperators(raw)
+    .replace(/\^(\d+)/g, "<sup>$1</sup>")
+    .replace(MATH_TOKEN_RE, (token) => {
+      const [base, sub] = MATH_SYMBOLS[token];
+      return `<i>${base}</i>${sub ? `<sub>${sub}</sub>` : ""}`;
+    });
+}
+
+function mathSvg(raw) {
+  return mathOperators(raw)
+    .replace(/\^(\d+)/g, '<tspan baseline-shift="super" font-size="72%">$1</tspan>')
+    .replace(MATH_TOKEN_RE, (token) => {
+      const [base, sub] = MATH_SYMBOLS[token];
+      return `<tspan font-style="italic">${base}</tspan>${sub ? `<tspan baseline-shift="sub" font-size="72%">${sub}</tspan>` : ""}`;
+    });
+}
+
 function currentMeta() {
   return state.byCode.get(state.currentCode);
 }
@@ -242,8 +281,8 @@ function renderResult(result) {
 
   const badge = $("#status-badge");
   const info = statusInfo(result.status);
-  badge.className = `badge ${info.cls}`;
-  badge.textContent = info.label;
+  badge.className = `badge math ${info.cls}`;
+  badge.innerHTML = mathHtml(info.label);
 
   renderWarnings(result.warnings, result.status);
   renderQpoint(result);
@@ -268,7 +307,7 @@ function renderWarnings(warnings, status) {
   box.hidden = false;
   box.innerHTML = `
     <strong>${invalid ? "อินพุตไม่ผ่านเงื่อนไขของแบบจำลอง" : "ข้อควรระวังจากแบบจำลอง"}</strong>
-    <ul>${warnings.map((warning) => `<li>${esc(warning)}</li>`).join("")}</ul>`;
+    <ul>${warnings.map((warning) => `<li class="math">${mathHtml(warning)}</li>`).join("")}</ul>`;
 }
 
 function renderQpoint(result) {
@@ -308,7 +347,7 @@ function renderQpoint(result) {
   ];
   cards.innerHTML = mainCards.map((card) => `
     <div class="q-card ${card.highlight ? "highlight" : ""}">
-      <div class="metric-label">${esc(card.label)}</div>
+      <div class="metric-label math">${mathHtml(card.label)}</div>
       <div class="metric-value">${fmt(card.value)}<small>${esc(card.unit)}</small></div>
       <div class="metric-sub">${esc(card.sub)}</div>
     </div>`).join("");
@@ -329,7 +368,7 @@ function renderQpoint(result) {
   ];
   nodes.innerHTML = nodeItems.map(([label, value]) => `
     <div class="node-item">
-      <div class="node-label">${esc(label)}</div>
+      <div class="node-label math">${mathHtml(label)}</div>
       <div class="node-value">${esc(value)}</div>
     </div>`).join("");
 }
@@ -338,7 +377,7 @@ function renderSteps(steps) {
   $("#steps").innerHTML = (steps || []).map((step) => `
     <li>
       <strong>${esc(step.label)}</strong>
-      <span>${esc(step.detail)}</span>
+      <span class="math">${mathHtml(step.detail)}</span>
     </li>`).join("");
 }
 
@@ -423,8 +462,8 @@ function renderChart(container, graph, captionText) {
 
   parts.push(`<line class="axis" x1="${m.left}" y1="${m.top}" x2="${m.left}" y2="${m.top + plotH}"/>`);
   parts.push(`<line class="axis" x1="${m.left}" y1="${m.top + plotH}" x2="${m.left + plotW}" y2="${m.top + plotH}"/>`);
-  parts.push(`<text class="axis-label" x="${(m.left + plotW / 2).toFixed(1)}" y="${height - 12}" text-anchor="middle">${esc(graph.x_label)}</text>`);
-  parts.push(`<text class="axis-label" x="16" y="${(m.top + plotH / 2).toFixed(1)}" text-anchor="middle" transform="rotate(-90 16 ${(m.top + plotH / 2).toFixed(1)})">${esc(graph.y_label)}</text>`);
+  parts.push(`<text class="axis-label" x="${(m.left + plotW / 2).toFixed(1)}" y="${height - 12}" text-anchor="middle">${mathSvg(graph.x_label)}</text>`);
+  parts.push(`<text class="axis-label" x="16" y="${(m.top + plotH / 2).toFixed(1)}" text-anchor="middle" transform="rotate(-90 16 ${(m.top + plotH / 2).toFixed(1)})">${mathSvg(graph.y_label)}</text>`);
 
   parts.push(`<g clip-path="url(#${clipId})">`);
   for (const item of series) {
@@ -450,7 +489,7 @@ function renderChart(container, graph, captionText) {
 
   const legendItems = series.map((item) => `
     <span class="legend-item" style="color:${esc(item.color || "#6f9077")}">
-      <span class="legend-swatch"></span><span style="color:var(--muted)">${esc(item.name)}</span>
+      <span class="legend-swatch"></span><span class="math" style="color:var(--muted)">${mathHtml(item.name)}</span>
     </span>`);
   if (qpoint) {
     legendItems.push(`<span class="legend-item"><span class="legend-swatch q"></span><span style="color:var(--muted)">Q-point</span></span>`);
@@ -463,7 +502,7 @@ function renderChart(container, graph, captionText) {
   container.innerHTML = `
     <div class="legend">${legendItems.join("")}</div>
     ${svg}
-    ${captionText ? `<p class="graph-caption">${esc(captionText)}</p>` : ""}`;
+    ${captionText ? `<p class="graph-caption math">${mathHtml(captionText)}</p>` : ""}`;
 }
 
 /* ---------- SVG schematic renderer ---------- */

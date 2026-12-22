@@ -375,9 +375,12 @@ class WebApiTests(unittest.TestCase):
         js_text = js.decode("utf-8")
         for token in ["function fetSymbol", "sch-channel", "sch-body", "sch-junction", "family === \"JFET\"", "family === \"d-MOSFET\""]:
             self.assertIn(token, js_text)
+        # Math notation: subscripts, superscripts, and proper operators
+        for token in ["MATH_SYMBOLS", "function mathHtml", "function mathSvg", "<sup>$1</sup>", "≤", "≥", "→"]:
+            self.assertIn(token, js_text)
         _, _, css = self._get("/styles.css")
         css_text = css.decode("utf-8")
-        for token in [".sch-channel", ".sch-body", ".sch-junction"]:
+        for token in [".sch-channel", ".sch-body", ".sch-junction", ".math sub", ".math sup"]:
             self.assertIn(token, css_text)
 
     def test_cases_endpoint_returns_nine(self):
