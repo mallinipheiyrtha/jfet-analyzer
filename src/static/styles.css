@@ -33,7 +33,7 @@ button, input { font: inherit; }
   background: linear-gradient(135deg, #0d2f4d 0%, #103658 55%, #0b4a54 100%);
   border-bottom: 5px solid #27ac9c;
   color: #fff;
-  padding: 34px 0 30px;
+  padding: 28px 0 26px;
 }
 
 .hero-inner, .layout, .footer {
@@ -43,44 +43,20 @@ button, input { font: inherit; }
   padding-right: 22px;
 }
 
-.overline, .kicker {
+.kicker {
   margin: 0;
   font-size: 0.73rem;
   font-weight: 800;
   letter-spacing: 0.09em;
   text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 4px;
 }
-
-.overline { color: #aee2dd; }
-.kicker { color: var(--teal); margin-bottom: 4px; }
 
 .hero h1 {
-  margin: 9px 0 8px;
+  margin: 0;
   font-size: clamp(1.8rem, 3.6vw, 2.8rem);
   line-height: 1.15;
-}
-
-.subtitle {
-  max-width: 800px;
-  margin: 0;
-  color: #d7edf1;
-  font-size: 0.97rem;
-}
-
-.hero-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.hero-tags span {
-  border: 1px solid rgba(174, 226, 221, 0.4);
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 999px;
-  padding: 3px 11px;
-  font-size: 0.75rem;
-  color: #e8f8f7;
 }
 
 .layout {
