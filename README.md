@@ -1,139 +1,138 @@
-# jfet-analyzer
+# FET Bias & Q-Point Analyzer — ENG29 2121 Lab 06
 
-เครื่องมือ Python ขนาดเล็กสำหรับวิเคราะห์ **N-channel JFET** แบบ DC:
-คำนวณ Transfer Characteristic ตามสมการ Shockley และหา **Self-Bias Q-point**
-พร้อมหน่วยและคำเตือนเมื่อแบบจำลองใช้ไม่ได้
+Web Application สำหรับวิเคราะห์ **DC Q-point** ของ N-channel FET สามตระกูล
+(**JFET, d-MOSFET, e-MOSFET**) ผ่านวงจรไบอัสทั้งสี่แบบที่เรียนใน Engineering Electronics
+ครอบคลุม **EE01–EE09** ต่อยอดจากโปรเจกต์ JFET Analyzer ของ Lab 5
 
-Lab 05 — ENG29 2121 (งานเดี่ยว)
+ออกแบบ Web UI เองด้วย HTML/CSS/JavaScript + SVG โดยใช้ Python standard library
+เป็นทั้ง calculation core และ HTTP server ไม่ต้องติดตั้ง framework เพิ่ม
 
-## ทำอะไรได้
+## ฟีเจอร์หลัก
 
-- รับ `IDSS`, `VP` แล้วสร้างกราฟ Transfer Curve `ID (mA)` vs `VGS (V)` 1 เส้น
-- รับ `VDD`, `RD`, `RS` แล้วแก้สมการ self-bias (`VGS = -ID*RS`) ร่วมกับ Shockley
-- รายงาน `IDQ`, `VGSQ`, `VDSQ` และสถานะ `SATURATION` / `CUTOFF` / `WARNING: MODEL_NOT_APPLICABLE`
-- แสดงรายละเอียด Q-point: `VG`, `VS`, `VD`, `VDS margin`, `ID/IDSS`, `gm0`, `gm`, `PD`
-- กราฟมีกล่องสรุป Q-point (`VGSQ`, `IDQ`, `VDSQ`, `gm`, `PD`, region)
-- mark Q-point บนกราฟและบันทึกเป็น PNG
+- เลือกได้ครบ 9 กรณี EE01–EE09 พร้อมค่าเริ่มต้นตามใบงาน
+- แก้ไขพารามิเตอร์แล้วคำนวณ Q-point ใหม่ตามอินพุตปัจจุบัน (ER-01)
+- รายงาน `IDQ`, `VGSQ`, `VDSQ`, `VG`, `VS`, `VD` พร้อมหน่วย V / mA / kΩ (ER-03)
+- ตรวจ Operating Region และสถานะ `SATURATION`, `CUTOFF`, `WARNING`, `INVALID` (ER-02)
+- แสดงสมการอุปกรณ์ สมการไบอัส การแทนค่า และเหตุผลของสถานะ (ER-06)
+- กราฟ SVG สองชุด:
+  1. **Transfer Characteristic × Bias Line** บนแกน `VGS (V)` / `ID (mA)` พร้อม Q-point
+  2. **DC Drain Load Line** บนแกน `VDS (V)` / `ID (mA)` พร้อม Q-point (ER-04)
+- Schematic SVG แยกสัญลักษณ์ JFET / d-MOSFET / e-MOSFET และ topology ของวงจรจริง (ER-05)
+- ไม่มี dependency เพิ่มจาก Lab 5 (matplotlib ยังคงใช้เฉพาะ CLI เดิม)
 
-## ข้อกำหนดระบบ
+## วิธีติดตั้งและเปิดระบบ
 
-- Python 3.10 ขึ้นไป
-- matplotlib (ตัวเดียวที่เพิ่มจาก standard library)
-- ระบบหน่วยที่ใช้ตลอดโปรเจกต์: **mA, kΩ, V** (`V = mA × kΩ`)
-
-## ติดตั้ง
-
-```bash
-python -m pip install matplotlib
-```
-
-## วิธีรัน
-
-รันจากโฟลเดอร์รากของ repository:
+ต้องใช้ **Python 3.10+** (ทดสอบบน Python 3.12) และไม่ต้องติดตั้งแพ็กเกจเพิ่มสำหรับ Web UI
 
 ```bash
-# เคสปกติ: VDD=15 V, RD=2 kΩ, RS=1 kΩ, IDSS=8 mA, VP=-4 V
-python -m src.cli --idss 8 --vp -4 --vdd 15 --rd 2 --rs 1 --out outputs/transfer_curve.png
+python -m src.web --port 8000
 ```
 
-ผลลัพธ์จริง:
+เปิด browser ที่ <http://127.0.0.1:8000/> แล้วเลือกกรณี EE01–EE09 ปรับค่าในฟอร์ม
+ระบบจะอัปเดต Q-point สมการ และกราฟอัตโนมัติ (กดปุ่ม **วิเคราะห์** หรือ **รีเซ็ตค่าเริ่มต้น** ได้)
 
-```text
-N-channel JFET self-bias Q-point
-IDSS = 8.000 mA    VP = -4.000 V
-VDD  = 15.000 V     RD = 2.000 kOhm     RS = 1.000 kOhm
-
-Q-point
-  IDQ  = 2.000 mA   (25.0 % of IDSS)
-  VGSQ = -2.000 V
-  VDSQ = 9.000 V
-  VG   = 0.000 V
-  VS   = 2.000 V
-  VD   = 11.000 V
-
-Model check
-  VGS - VP   = 2.000 V
-  VDS margin = 7.000 V   (VDSQ - (VGSQ - VP))
-  Saturation = PASS
-
-Small-signal / power
-  gm0 = 4.000 mS   (2*IDSS/|VP|)
-  gm  = 2.000 mS
-  PD  = 18.000 mW
-
-Region: SATURATION
-Transfer points: 101
-saved: outputs\transfer_curve.png
-```
+กำหนด host/port เองได้:
 
 ```bash
-# เคสที่แบบจำลองไม่ครอบคลุม: ลด VDD เหลือ 6 V
-python -m src.cli --idss 8 --vp -4 --vdd 6 --rd 2 --rs 1 --out outputs/transfer_curve_vdd6.png
+python -m src.web --host 0.0.0.0 --port 8080
 ```
 
-ผลลัพธ์จริง (สรุป): `VDSQ = 0.000 V`, `VDS margin = -2.000 V`, `Saturation = FAIL`,
-`Region: WARNING: MODEL_NOT_APPLICABLE`, `PD = 0.000 mW`
-พร้อมข้อความเตือนว่า `VDSQ` ต่ำกว่า `VGS - VP` จึงไม่อยู่ใน saturation
+## ตารางกรณี EE01–EE09
 
-```bash
-# เคสอินพุตผิด
-python -m src.cli --idss 8 --vp 1
-# ERROR: VP must be < 0 V for an N-channel JFET, got 1.0
+| Case | FET | วงจรไบอัส | ค่าเริ่มต้น (V, kΩ, mA) |
+|---|---|---|---|
+| EE01 | JFET | Fixed Bias | VDD=15, RD=2, VG=-2, IDSS=8, VP=-4 |
+| EE02 | JFET | Self-Bias | VDD=15, RD=2, RS=1, RG=1000, IDSS=8, VP=-4 |
+| EE03 | JFET | Voltage Divider | VDD=15, RD=1, RS=1, R1=400, R2=100, IDSS=8, VP=-4 |
+| EE04 | d-MOSFET | Fixed Bias | VDD=15, RD=0.5, VG=+1, IDSS=8, VP=-4 |
+| EE05 | d-MOSFET | Self-Bias | VDD=15, RD=2, RS=1, RG=1000, IDSS=8, VP=-4 |
+| EE06 | d-MOSFET | Voltage Divider | VDD=15, RD=0.5, RS=0.2, R1=400, R2=100, IDSS=8, VP=-4 |
+| EE07 | e-MOSFET | Fixed Bias | VDD=15, RD=2, VG=4, VT=2, K=1 |
+| EE08 | e-MOSFET | Voltage Divider | VDD=15, RD=2, RS=0.5, R1=200, R2=100, VT=2, K=0.5 |
+| EE09 | e-MOSFET | Drain-to-Gate Feedback | VDD=12, RD=2, RG=1000, VT=2, K=1 |
 
-python -m src.cli --idss 0 --vp -4
-# ERROR: IDSS must be > 0 mA, got 0.0
-```
+## สมการและแบบจำลอง
 
-ค่าเริ่มต้นถ้าไม่ใส่อาร์กิวเมนต์: `--idss 8 --vp -4 --vdd 15 --rd 2 --rs 1 --n 101`
-กราฟจะถูกบันทึกที่ `outputs/transfer_curve.png` (สร้างโฟลเดอร์ให้อัตโนมัติ)
+- JFET / d-MOSFET: `ID = IDSS (1 - VGS/VP)^2`; `VP < 0`, `IDSS > 0`
+  - JFET: `VP <= VGS <= 0` (ถ้า `VG > 0` รายงาน `INVALID: INPUT`)
+  - d-MOSFET: ใช้ได้รวม `VGS > 0`
+- e-MOSFET: `ID = K (VGS - VT)^2` เมื่อ `VGS > VT`; `VGS <= VT` เป็น `CUTOFF`
+- Bias relations:
+  - Fixed: `VGS = VG` (Source grounded)
+  - Self: `VG = 0`, `VGS = -ID·RS`
+  - Divider: `VG = VDD·R2/(R1+R2)`, `VGS = VG - ID·RS`
+  - Drain-to-Gate Feedback: `VG = VD = VDD - ID·RD`, `VGS = VG` (`IG ≈ 0`)
+- Node voltages: `VS = ID·RS`, `VD = VDD - ID·RD`, `VDS = VD - VS`
+- Region check:
+  - JFET / d-MOSFET: `VDS >= VGS - VP`
+  - e-MOSFET: `VDS >= VGS - VT`
+  - ถ้าไม่ผ่าน: `WARNING: MODEL_NOT_APPLICABLE` (แสดง candidate Q พร้อมเตือน ไม่ยืนยันว่าใช้ได้)
+- `RG` ใน Self/Feedback ไม่มีผลต่อ Q ในอุดมคติ DC เพราะ `IG ≈ 0`
+
+**ข้อจำกัด:** เป็นแบบจำลอง DC อุดมคติ ไม่รวม self-heating, leakage, capacitance,
+ความถี่สูง, noise, ohmic/triode region หรือการกระจายตัวของอุปกรณ์จริง
 
 ## โครงสร้างโปรเจกต์
 
 ```text
 jfet-analyzer/
 ├── src/
-│   ├── jfet_model.py   # Shockley transfer model (pure)
-│   ├── self_bias.py    # Q-point solver + region check (pure)
-│   ├── report.py       # จัดข้อความรายงาน (pure)
-│   ├── plot.py         # วาด/บันทึกกราฟ (I/O)
-│   └── cli.py          # parse input + เรียกโมดูล + print
+│   ├── fet_model.py       # pure: Shockley + e-MOSFET square-law + cutoff (Lab 6)
+│   ├── cases.py           # metadata/defaults/validation EE01–EE09
+│   ├── analyzer.py        # pure: solver, region check, steps, graph data
+│   ├── web.py             # stdlib ThreadingHTTPServer + JSON API + paths
+│   ├── static/
+│   │   ├── index.html     # Web UI
+│   │   ├── styles.css
+│   │   └── app.js         # form, API calls, SVG charts & schematic
+│   ├── jfet_model.py      # Lab 5 legacy CLI model
+│   ├── self_bias.py       # Lab 5 legacy self-bias solver
+│   ├── report.py          # Lab 5 report formatter
+│   ├── plot.py            # Lab 5 matplotlib plot
+│   └── cli.py             # Lab 5 legacy CLI (kept working)
 ├── tests/
-│   ├── test_jfet_model.py
-│   └── test_self_bias.py
+│   ├── test_lab6_analyzer.py   # 30 unittest: models, 9 cases, graphs, API
+│   ├── test_jfet_model.py      # Lab 5 regression
+│   ├── test_self_bias.py       # Lab 5 regression
+│   └── test_input_contract.py  # Lab 5 regression
 ├── docs/
-│   ├── ideas.md        # ไอเดียก่อนใช้ AI + AI review
-│   ├── design.md       # requirements, I/O contract, design decisions
-│   ├── validation.md   # 6 test cases พร้อม hand calculation
-│   └── data-flow-diagram.png
-├── outputs/
-│   ├── transfer_curve.png
-│   └── transfer_curve_vdd6.png
-└── README.md
+│   ├── lab6-validation.md      # หลักฐาน EE01–EE09, sensitivity, model limits
+│   ├── design.md               # Lab 5 design
+│   └── superpowers/
+│       ├── specs/2026-12-22-lab06-fet-bias-analyzer-design.md
+│       └── plans/2026-12-22-lab06-fet-bias-analyzer.md
+└── outputs/                    # PNG จาก Lab 5 CLI
 ```
 
-## ทดสอบ
+## การทดสอบ
 
 ```bash
+# Lab 6: models, analyzer, EE01–EE09, graph consistency, HTTP API
+python -m unittest tests.test_lab6_analyzer -v
+
+# Lab 5 regression (ยังต้องผ่านทั้งหมด)
 python -m tests.test_jfet_model
 python -m tests.test_self_bias
 python -m tests.test_input_contract
 ```
 
-ทั้งสองคำสั่งควรพิมพ์ `PASS`
+ผลที่คาดหวัง: unittest 30 tests ผ่านทั้งหมด และ Lab 5 ทั้งสามคำสั่งพิมพ์ `PASS`
 
-## แบบจำลองและข้อจำกัด
+## Lab 5 CLI เดิม (ยังใช้งานได้)
 
-- ใช้สมการ Shockley: `ID = IDSS (1 - VGS/VP)^2` เฉพาะช่วง `VP <= VGS <= 0`
-  โดย `VP < 0` สำหรับ N-channel
-- `VGS <= VP` ถือเป็น cutoff (`ID = 0`); `VGS > 0` ถูกปฏิเสธ (นอกขอบเขต Lab นี้)
-- Self-bias ใช้ `VG ≈ 0` (gate ต่อกราวด์ผ่าน `RG`, `IG ≈ 0`) ดังนั้น `VGS = -ID*RS`
-- ตรวจ saturation ด้วย `VDS >= VGS - VP`; ถ้าไม่ผ่านจะรายงาน warning
-  ไม่ใช่รายงานว่าเป็น Q-point ที่ใช้ได้
-- เป็นแบบจำลอง DC อุดมคติ ไม่รวม self-heating, leakage, capacitance,
-  ความถี่สูง, noise หรือการกระจายตัวของอุปกรณ์จริง
-- ผลลัพธ์ไม่ใช่การรับประกันความปลอดภัยของฮาร์ดแวร์จริง
+ต้องมี `matplotlib` สำหรับ CLI เดิม:
 
-## เอกสารประกอบ
+```bash
+python -m pip install matplotlib
+python -m src.cli --idss 8 --vp -4 --vdd 15 --rd 2 --rs 1 --out outputs/transfer_curve.png
+```
 
-- Design และ acceptance criteria: [`docs/design.md`](docs/design.md)
-- ผลตรวจสอบเทียบการคำนวณมือ: [`docs/validation.md`](docs/validation.md)
+ผลลัพธ์ JFET Self-Bias เดิม: `IDQ=2.000 mA, VGSQ=-2.000 V, VDSQ=9.000 V, SATURATION`
+รายละเอียดแบบจำลองและ acceptance criteria ของ Lab 5 อยู่ใน [`docs/design.md`](docs/design.md)
+และ [`docs/validation.md`](docs/validation.md)
+
+## เอกสาร Lab 06
+
+- Design: [`docs/superpowers/specs/2026-12-22-lab06-fet-bias-analyzer-design.md`](docs/superpowers/specs/2026-12-22-lab06-fet-bias-analyzer-design.md)
+- Implementation plan: [`docs/superpowers/plans/2026-12-22-lab06-fet-bias-analyzer.md`](docs/superpowers/plans/2026-12-22-lab06-fet-bias-analyzer.md)
+- Validation evidence: [`docs/lab6-validation.md`](docs/lab6-validation.md)

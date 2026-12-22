@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Lab 06 — Interactive FET Bias & Q-Point Analyzer for JFET, d-MOSFET, and e-MOSFET">
+  <title>ENG29 2121 · Lab 06 — FET Bias &amp; Q-Point Analyzer</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="overline">ENG29 2121 · COMPUTER PROGRAMMING FOR ELECTRICAL ENGINEERS</p>
+      <h1>FET Bias &amp; Q-Point Analyzer</h1>
+      <p class="subtitle">Lab 06 · วิเคราะห์จุดทำงาน DC ของ N-channel JFET, d-MOSFET และ e-MOSFET พร้อมสมการ กราฟ Transfer/Bias และ Drain Load Line</p>
+      <div class="hero-tags" aria-hidden="true">
+        <span>EE01–EE09</span><span>4 Bias Methods</span><span>3 FET Families</span><span>Interactive Web UI</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="panel">
+        <p class="kicker">STEP 1</p>
+        <h2>เลือกกรณีวงจร</h2>
+        <div id="case-list" class="case-list" role="listbox" aria-label="EE01 ถึง EE09"></div>
+      </section>
+
+      <section class="panel">
+        <p class="kicker">STEP 2</p>
+        <h2>พารามิเตอร์วงจร</h2>
+        <form id="param-form" novalidate>
+          <div id="param-fields" class="param-fields"></div>
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="submit" class="btn primary">วิเคราะห์</button>
+            <button type="button" id="reset-btn" class="btn">รีเซ็ตค่าเริ่มต้น</button>
+          </div>
+        </form>
+        <p class="unit-note">หน่วยที่ใช้: <strong>V</strong>, <strong>kΩ</strong>, <strong>mA</strong> และ <strong>mA/V²</strong> สำหรับ K</p>
+      </section>
+
+      <section class="panel schematic-panel">
+        <p class="kicker">SCHEMATIC</p>
+        <h2>วงจรไบอัสที่เลือก</h2>
+        <div id="schematic" class="schematic" aria-live="polite"></div>
+        <p id="schematic-caption" class="muted small"></p>
+      </section>
+    </aside>
+
+    <section class="content">
+      <section class="panel results-panel" aria-live="polite">
+        <div class="status-row">
+          <div>
+            <p class="kicker">ANALYSIS RESULT</p>
+            <h2 id="case-title">กำลังโหลด…</h2>
+            <p id="case-description" class="muted"></p>
+          </div>
+          <span id="status-badge" class="badge">…</span>
+        </div>
+        <div id="warnings" class="warnings" hidden></div>
+        <div id="q-cards" class="cards"></div>
+        <div id="node-grid" class="node-grid"></div>
+      </section>
+
+      <section class="panel">
+        <p class="kicker">EQUATION TRACE</p>
+        <h2>สมการ การแทนค่า และการตรวจ Operating Region</h2>
+        <ol id="steps" class="steps"></ol>
+      </section>
+
+      <div class="graphs-grid">
+        <section class="panel graph-panel">
+          <p class="kicker">GRAPH A</p>
+          <h2 id="transfer-title">Transfer Characteristic × Bias Line</h2>
+          <div id="transfer-graph" class="graph"></div>
+        </section>
+        <section class="panel graph-panel">
+          <p class="kicker">GRAPH B</p>
+          <h2 id="load-title">DC Drain Load Line</h2>
+          <div id="load-graph" class="graph"></div>
+        </section>
+      </div>
+
+      <details class="panel study-notes">
+        <summary>อ่านกราฟและตีความผลอย่างไร</summary>
+        <div class="notes-grid">
+          <div>
+            <h3>กราฟ A · Transfer × Bias</h3>
+            <p>จุดตัดของเส้นสมการอุปกรณ์ (<em>Shockley</em> สำหรับ JFET/d-MOSFET หรือ <em>Square-law</em> สำหรับ e-MOSFET) กับเส้น Bias Relation ให้ค่า <strong>(V<sub>GSQ</sub>, I<sub>DQ</sub>)</strong> เส้น Bias แนวตั้งคือ Fixed Bias ส่วน Self-Bias, Divider และ Drain Feedback มีความชันจาก R<sub>S</sub> หรือ R<sub>D</sub></p>
+          </div>
+          <div>
+            <h3>กราฟ B · Drain Load Line</h3>
+            <p>เส้นโหลด <code>V<sub>DS</sub> = V<sub>DD</sub> − I<sub>D</sub>(R<sub>D</sub> + R<sub>S</sub>)</code> ใช้ตรวจความสัมพันธ์ <strong>(V<sub>DSQ</sub>, I<sub>DQ</sub>)</strong> บนแกน V<sub>DS</sub>–I<sub>D</sub> แยกจากกราฟ Transfer ไม่ได้เอา Shockley ไปวาดตัดกับเส้นโหลดบนแกนเดียวกัน</p>
+          </div>
+          <div>
+            <h3>Model Limits</h3>
+            <p>ถ้า <code>V<sub>DSQ</sub> &lt; V<sub>GSQ</sub> − V<sub>P</sub></code> (หรือ <code>V<sub>GSQ</sub> − V<sub>T</sub></code> สำหรับ e-MOSFET) ระบบจะแสดง <strong>WARNING</strong> และไม่ยืนยันว่าเป็น Q-point ที่ใช้งานได้ ส่วน <code>V<sub>GS</sub> ≤ V<sub>T</sub></code> ของ e-MOSFET คือ <strong>CUTOFF</strong></p>
+          </div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Lab 06 · Engineering Requirements · Student-designed Web UI · Pure Python solver + vanilla JavaScript/SVG</p>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
